@@ -92,6 +92,10 @@ header{transition:opacity .6s}
 /* lá thư: giấy ô ly, mực tím */
 #sheet{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:22px 14px 40px;opacity:0;visibility:hidden;transform:translateY(40px) scale(.94);transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1),visibility 0s .7s}
 #sheet.on{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+#sheet:has(#song.ok){padding-top:66px}
+#song{visibility:hidden;height:0;overflow:hidden;max-width:356px;margin:0 auto}
+#song.ok{visibility:inherit;height:auto;margin-bottom:22px;background:#ffe1ec;color:#8a1c4d;border-radius:16px;padding:10px 10px 12px;text-align:center;font-weight:600;font-size:15px;line-height:1.4}
+#song iframe{display:block;width:100%;height:200px;border:0;border-radius:10px;margin-bottom:9px;background:#2a1030}
 .page{--l:44px;max-width:640px;margin:0 auto;color:var(--ink);border-radius:4px;box-shadow:0 2px 8px #0005;padding:calc(var(--l)*1.5) 22px var(--l) 62px;position:relative;
  font:16.5px/var(--l) var(--hand);
  background:linear-gradient(90deg,#0000 47px,#e2808c 47px 49px,#0000 49px),repeating-linear-gradient(#0000 0 43px,#8fb0dc 43px 44px) 0 10px,repeating-linear-gradient(#0000 0 10px,#cfdff3 10px 11px) 0 10px,repeating-linear-gradient(90deg,#0000 0 10px,#dfe9f6 10px 11px),var(--paper)}
@@ -152,6 +156,7 @@ header{transition:opacity .6s}
   <p>Chạm vào dấu sáp</p>
  </div>
  <div id="sheet" tabindex="-1">
+  <div id="song"><div id="yt"></div><p id="songText"></p></div>
   <article class="page" id="page"></article>
   <div id="ps"><button id="more" aria-expanded="false" aria-controls="secret">Còn một điều nữa…</button><div id="secret"></div></div>
   <button class="pill" id="fold">Gấp thư lại</button>
@@ -177,12 +182,15 @@ const GIFT = {
     'Nói thật là Noel năm nay ví anh xẹp lép. Quà to thì chưa có, nên anh làm cho em thứ này: một cái cây không bao giờ rụng lá, và một lá thư muốn mở lúc nào cũng được.',
     'Mấy lời này nói trước mặt thì anh ngại. Viết ra dễ hơn một chút, nên em đọc chậm thôi nhé.',
     'Cảm ơn em đã ở cạnh anh năm nay. Có em, một ngày bình thường cũng có chuyện để anh muốn kể. Có em, mấy hôm mệt cũng ngắn lại.',
+    'Nhiều khi anh tự hỏi mình may mắn chỗ nào mà được em thương. Anh không giàu, cũng không khéo, nhiều lúc còn trẻ con. Vậy mà em vẫn ở đây, vẫn kiên nhẫn với anh, kể cả những ngày anh khó ưa nhất. Với anh, chuyện đó quý hơn mọi món quà anh từng được nhận.',
     'Có lúc anh vô tâm, có lúc anh làm em buồn. Anh biết, và anh xin lỗi. Anh không dám hứa sẽ hoàn hảo. Anh hứa sẽ để ý em nhiều hơn, và không để em phải buồn một mình.',
+    'Anh không biết sau này mình sẽ ở đâu, làm gì, cuộc sống có dễ hơn bây giờ không. Nhưng lần nào nghĩ tới ngày mai, anh cũng thấy có em trong đó. Anh muốn cố gắng để em đi cạnh anh mà thấy yên tâm. Nên em chờ anh một chút nha. Những gì hôm nay anh chưa lo được cho em, anh sẽ bù lại từng chút một.',
     'Sang năm, anh muốn đi với em thêm nhiều chỗ, ăn thêm nhiều món, và chụp thêm thật nhiều tấm hình xấu của nhau.',
     'Trời lạnh thì mặc ấm vào. Nếu vẫn lạnh thì gọi anh.',
     'Giáng sinh an lành, người anh thương.'
   ],
   sign: 'Anh của em',
+  song: { id: 'GczyPW3vbrc', name: 'chờ chút... – CONGB' }, // nhạc lúc mở thư, phát bằng trình phát YouTube chính thức
   secret: 'Noel năm sau anh sẽ có món quà to hơn. Nhưng người nhận thì vẫn phải là em.',
   coupons: [
     ['Một bữa anh nấu', 'Em chọn món, anh lo hết, kể cả rửa bát.', '#d9326b', 'bowl'],
@@ -821,11 +829,11 @@ function failGL(){if($('flatTree'))return;pause();ok=false;drag=null;state.fin=s
 
 /* ---------- kịch bản ---------- */
 const setTitle=async t=>{$('title').classList.add('off');await wait(900);$('title').textContent=t;$('title').classList.remove('off')};
-function done(){state.lit=true;state.fly=false;document.body.classList.add('ready');setTitle(GIFT.titleLit);if(!ok)gems.forEach(b=>b.style.visibility='visible')}
+function done(){state.lit=true;state.fly=false;document.body.classList.add('ready');setTimeout(loadSong,3500);setTitle(GIFT.titleLit);if(!ok)gems.forEach(b=>b.style.visibility='visible')}
 $('start').onclick=()=>{ // nhạc phải bật ngay trong cú chạm (iOS)
  music.start();music.jingle(9);const s=$('start');s.classList.add('off');s.disabled=true;setTimeout(()=>s.hidden=true,900);document.body.classList.add('lit');
  if(!ok||calm){state.p=1;state.k=1.75;state.z=state.snow=1;done()}else{$('title').classList.add('off');state.fly=true}};
-$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').setAttribute('aria-label',m?'Bật nhạc':'Tắt nhạc');music.setMuted(m)};
+$('mute').onclick=()=>{const m=$('mute').getAttribute('aria-pressed')!=='true';$('mute').setAttribute('aria-pressed',m);$('mute').setAttribute('aria-label',m?'Bật nhạc':'Tắt nhạc');muted=m;if(ytOk&&want)try{m?yt.mute():yt.unMute()}catch(_){}music.setMuted(m||!!(ytOk&&want&&yt.getPlayerState&&yt.getPlayerState()===1))};
 
 $('main').addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){state.px=e.clientX/W*2-1}});
 cv.addEventListener('pointerdown',e=>{if(state.fin>2.5){state.fin=Math.max(state.fin,6.6);return}if(!state.lit||state.fin>=0)return;drag={x:e.clientX,y:e.clientY,l:e.clientX,t:e.timeStamp,m:false,id:e.pointerId};state.vel=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
@@ -844,18 +852,30 @@ function coupon(i){const[t,d,c,a]=GIFT.coupons[i];$('gt').textContent=t;$('gd').
  const left=gems.filter(g=>!g.classList.contains('got')).length;$('hint').textContent=left?`Còn ${left} phiếu quà nữa đang treo trên cây`:'Em đã lấy đủ phiếu quà. Giờ thì mở thư nhé';show($('gift'),$('keep'))}
 $('keep').onclick=hide;$('gift').onclick=e=>{if(e.target===$('gift'))hide()};
 
+/* bài hát lúc đọc thư: trình phát YouTube; chưa phát được thì nhạc hộp vẫn chạy */
+let yt=null,ytOk=false,want=false,muted=false,ytAsked=false;
+const songSay=on=>{$('songText').textContent=on?'Đang phát: '+GIFT.song.name:'Bấm ▶ để vừa nghe vừa đọc nhé'};
+function loadSong(){if(ytAsked||!GIFT.song)return;ytAsked=true;songSay(false);
+ window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:GIFT.song.id,width:'336',height:'200',playerVars:{playsinline:1,rel:0,loop:1,playlist:GIFT.song.id},events:{
+  onReady(){ytOk=true;$('song').classList.add('ok');yt.getIframe().title='Bài hát '+GIFT.song.name;if(want)startSong()},
+  onStateChange(e){const on=e.data===1;if(on&&!want){yt.pauseVideo();return}if(on||e.data===2||e.data===0){songSay(on);music.setMuted(muted||on)}},
+  onError(){ytOk=false;$('song').classList.remove('ok');music.setMuted(muted)}}})};
+ const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=none;document.head.append(s)}
+function startSong(){want=true;if(!ytOk)return;try{muted?yt.mute():yt.unMute();yt.setVolume(80);yt.playVideo()}catch(_){}}
+function stopSong(){want=false;if(ytOk)try{yt.pauseVideo()}catch(_){}music.setMuted(muted)}
+
 const st=$('stage'),reveal=()=>{if($('page').getAnimations)for(const a of $('page').getAnimations({subtree:true}))try{const d=a.effect.getTiming().delay;if(a.currentTime<d)a.currentTime=d}catch(_){}};
 $('open').onclick=()=>{if(cur||state.fin>=0)return;st.className='';$('sheet').classList.remove('on');$('sheet').scrollTop=0;for(const p of $('page').children){p.classList.remove('in');p.style.transitionDelay=''}
- $('more').setAttribute('aria-expanded','false');$('secret').classList.remove('on');music.softer(true);show($('mail'),$('seal'))};
-$('seal').onclick=async()=>{if(st.className)return;const me=++run,live=()=>me===run&&cur===$('mail');
+ $('more').setAttribute('aria-expanded','false');$('secret').classList.remove('on');loadSong();music.softer(true);show($('mail'),$('seal'))};
+$('seal').onclick=async()=>{if(st.className)return;startSong();const me=++run,live=()=>me===run&&cur===$('mail');
  st.classList.add('s1');music.chime();await wait(620);if(!live())return;st.classList.add('s2');await wait(900);if(!live())return;st.classList.add('s3');await wait(1150);if(!live())return;
  st.classList.add('s4');$('sheet').classList.add('on');[...$('page').children].forEach((p,i)=>{p.style.transitionDelay=(calm?0:.5+i*.85)+'s';p.classList.add('in')});$('sheet').focus({preventScroll:true});await wait(900);if(live()){sheetOpen=true;pause()}};
 $('page').onclick=reveal;$('sheet').addEventListener('scroll',()=>{if($('sheet').scrollTop>40)reveal()},{passive:true});
 $('more').onclick=()=>{reveal();$('more').setAttribute('aria-expanded','true');$('secret').classList.add('on');music.chime();$('fold').scrollIntoView({block:'end',behavior:calm?'auto':'smooth'})};
-const closeMail=()=>{if(cur!==$('mail'))return;run++;const read=$('sheet').classList.contains('on');$('sheet').classList.remove('on');sheetOpen=false;music.softer(false);hide();play();if(read){$('open').lastElementChild.textContent='Đọc lại lá thư';finale()}};
+const closeMail=()=>{if(cur!==$('mail'))return;run++;const read=$('sheet').classList.contains('on');$('sheet').classList.remove('on');sheetOpen=false;stopSong();music.softer(false);hide();play();if(read){$('open').lastElementChild.textContent='Đọc lại lá thư';finale()}};
 $('fold').onclick=closeMail;
 $('mail').onclick=e=>{if(!st.className&&(e.target===$('mail')||e.target===st))closeMail()};
-addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')cur===$('mail')?closeMail():hide();if(e.key==='Tab'){const f=[...cur.querySelectorAll('button')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility==='visible');if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
+addEventListener('keydown',e=>{if(!cur)return;if(e.key==='Escape')cur===$('mail')?closeMail():hide();if(e.key==='Tab'){const f=[...cur.querySelectorAll('button,iframe')].filter(b=>b.offsetParent&&getComputedStyle(b).visibility==='visible');if(!f.length)return;const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length].focus()}});
 
 /* ---------- khởi động ---------- */
 layout();
