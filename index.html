@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600&family=Baloo+2:wght@700&family=Playwrite+VN&display=swap">
-<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{8}$/.test(v)&&v!=='7ea8b236'&&!location.search.includes(v)&&!document.body?.classList.contains('lit'))location.replace('?v='+v)}).catch(()=>{})</script>
+<script>fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(v=>{v=v.trim();if(/^[0-9a-f]{8}$/.test(v)&&v!=='8f47c88a'&&!location.search.includes(v)&&!document.body?.classList.contains('lit'))location.replace('?v='+v)}).catch(()=>{})</script>
 <style>
 :root{color-scheme:dark;--night:#0a1a3f;--snow:#fff7fb;--candle:#ffe08f;--paper:#fffdf6;--ink:#4b2a86;
  --ui:"Be Vietnam Pro",system-ui,sans-serif;--head:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;--hand:"Playwrite VN","Segoe Script",cursive}
@@ -194,7 +194,7 @@ const GIFT = {
     'Giáng sinh an lành, người anh thương.'
   ],
   sign: 'Anh của em',
-  song: { id: 'GczyPW3vbrc', name: 'chờ chút... – CONGB' }, // nhạc lúc mở thư, phát bằng trình phát YouTube chính thức
+  song: { id: 'aiC_D5WJjGg', backup: 'GczyPW3vbrc', name: 'chờ chút... – CONGB' }, // nhạc lúc mở thư, phát bằng trình phát YouTube chính thức
   secret: 'Noel năm sau anh sẽ có món quà to hơn. Nhưng người nhận thì vẫn phải là em.',
   coupons: [
     ['Một bữa anh nấu', 'Em chọn món, anh lo hết, kể cả rửa bát.', '#d9326b', 'bowl'],
@@ -859,15 +859,17 @@ $('keep').onclick=hide;$('gift').onclick=e=>{if(e.target===$('gift'))hide()};
 /* bài hát lúc đọc thư: trình phát YouTube; chưa phát được thì nhạc hộp vẫn chạy */
 let yt=null,ytOk=false,want=false,muted=false,ytAsked=false;
 /* nhạc chạy nền, trình phát nằm tận cuối trang thư; chỉ khi máy chặn tự phát thì mới đưa lên đầu để bấm một lần */
-let needT=0;const need=on=>{const e=$('sheet');clearTimeout(needT);if(e.classList.contains('need')===on)return;const t=e.scrollTop;e.classList.toggle('need',on);if(!on&&t>0)e.scrollTop=Math.max(0,t-310)};
+let needT=0,backupUsed=false;const need=on=>{const e=$('sheet');clearTimeout(needT);if(e.classList.contains('need')===on)return;const t=e.scrollTop;e.classList.toggle('need',on);if(!on&&t>0)e.scrollTop=Math.max(0,t-310)};
 function loadSong(){if(ytAsked||!GIFT.song)return;ytAsked=true;$('songText').textContent='Bấm ▶ để nghe nhạc nhé';
  window.onYouTubeIframeAPIReady=()=>{yt=new YT.Player('yt',{host:'https://www.youtube-nocookie.com',videoId:GIFT.song.id,width:'336',height:'200',playerVars:{playsinline:1,rel:0,loop:1,playlist:GIFT.song.id},events:{
   onReady(){ytOk=true;$('song').classList.add('ok');yt.getIframe().title='Bài hát '+GIFT.song.name;if(want)startSong()},
-  onStateChange(e){const on=e.data===1;if(on&&!want){yt.pauseVideo();return}if(on||e.data===2||e.data===0){if(on)need(false);music.setMuted(muted||on)}},
-  onError(){ytOk=false;$('song').classList.remove('ok');music.setMuted(muted)}}})};
+  onStateChange(e){const on=e.data===1;if(e.data===3&&want)waitSong(25000);if(on&&!want){yt.pauseVideo();return}if(on||e.data===2||e.data===0){if(on)need(false);music.setMuted(muted||on)}},
+  onAutoplayBlocked(){if(want)need(true)},
+  onError(){const b=GIFT.song.backup;if(b&&!backupUsed){backupUsed=true;if(want){yt.loadVideoById(b);waitSong(8000)}else yt.cueVideoById(b);return}ytOk=false;$('song').classList.remove('ok');music.setMuted(muted)}}})};
  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=none;document.head.append(s)}
 function startSong(){want=true;if(!ytOk)return;try{muted?yt.mute():yt.unMute();yt.setVolume(80);yt.playVideo()}catch(_){}
- clearTimeout(needT);needT=setTimeout(()=>{const a=yt.getPlayerState();if(want&&a!==1&&a!==3)need(true)},5000)}
+ waitSong(5000)}
+function waitSong(ms){clearTimeout(needT);needT=setTimeout(()=>{const a=yt.getPlayerState();if(want&&a!==1&&a!==3)need(true)},ms)}
 function stopSong(){want=false;need(false);if(ytOk)try{yt.pauseVideo()}catch(_){}music.setMuted(muted)}
 
 const st=$('stage'),reveal=()=>{if($('page').getAnimations)for(const a of $('page').getAnimations({subtree:true}))try{const d=a.effect.getTiming().delay;if(a.currentTime<d)a.currentTime=d}catch(_){}};
